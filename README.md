@@ -1,43 +1,25 @@
-<div align="center">
-
-<img src="frontend/assets/visionforge-ash.png" width="92" alt="VisionForge logo"/>
-
 # VisionForge
 
-### Neural image synthesis studio — turn a sentence into cinematic imagery.
+**AI image generation studio** · [Achraf Chibane](https://github.com/achrafdev89)
 
-Describe a scene, a feeling, a world. VisionForge renders it through a polished, motion-driven studio interface with six art styles, three aspect ratios, and a built-in gallery.
+Compose a prompt, choose a visual style and aspect ratio, and review the result in a responsive studio. The browser stores the latest 16 creations locally.
 
-<p>
-<a href="https://ai-image-generator.achibane-dev.workers.dev/">
-<img src="https://img.shields.io/badge/Live_Demo-7B2FE0?style=for-the-badge&logoColor=white" alt="Live Demo"/>
-</a>
-<a href="https://github.com/achrafdev89/ai-image-generator">
-<img src="https://img.shields.io/badge/Source-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/>
-</a>
-<img src="https://img.shields.io/badge/AI-gpt--image--2-00C9A7?style=for-the-badge&logoColor=white" alt="Model"/>
-</p>
+[**Open live app**](https://ai-image-generator.achibane-dev.workers.dev/) · [Watch walkthrough](https://raw.githubusercontent.com/achrafdev89/VisionForge/main/screenshots/demo.gif) · [Screenshots](#screenshots)
 
-<br/>
+JavaScript · Canvas · Node.js · Express · OpenAI API
 
-<img src="screenshots/demo.gif" width="100%" alt="VisionForge walkthrough"/>
+## Demo
 
-</div>
+Explore the prompt controls and gallery. The walkthrough shows a sample result without requiring an API request. Generating new images requires a configured backend.
 
----
+[![Animated VisionForge walkthrough](screenshots/demo.gif)](https://raw.githubusercontent.com/achrafdev89/VisionForge/main/screenshots/demo.gif)
 
-## Overview
+## Screenshots
 
-VisionForge is the front-of-house for an OpenAI image model, wrapped in a dark "obsidian / violet / mint" studio UI. The hero runs a live neural-network canvas animation; the workspace pairs a prompt builder with a real-time output canvas; and every creation drops into a local gallery so you can keep iterating without losing your work.
-
-| | |
-|---|---|
-| **Live URL** | [🚀 Live Demo](https://ai-image-generator.achibane-dev.workers.dev/)|
-| **Frontend** | Static HTML / CSS / vanilla JS, deployed on Cloudflare Workers |
-| **Backend** | Express API on Render, calling OpenAI `gpt-image-2` |
-| **Design** | Syne + DM Sans + JetBrains Mono · Obsidian `#09090F` · Violet `#7B2FE0` · Mint `#00C9A7` |
-
----
+<table>
+<tr><td width="50%" valign="top"><strong>Prompt studio</strong><br/><a href="screenshots/studio.png"><img width="100%" src="screenshots/studio.png" alt="VisionForge — Prompt studio"/></a></td><td width="50%" valign="top"><strong>Generated result</strong><br/><a href="screenshots/result.png"><img width="100%" src="screenshots/result.png" alt="VisionForge — Generated result"/></a></td></tr>
+<tr><td width="50%" valign="top"><strong>Gallery</strong><br/><a href="screenshots/gallery.png"><img width="100%" src="screenshots/gallery.png" alt="VisionForge — Gallery"/></a></td><td width="50%" valign="top"><strong>Mobile layout</strong><br/><a href="screenshots/mobile.png"><img width="46%" src="screenshots/mobile.png" alt="VisionForge — Mobile layout"/></a></td></tr>
+</table>
 
 ## Features
 
@@ -50,22 +32,6 @@ VisionForge is the front-of-house for an OpenAI image model, wrapped in a dark "
 - **One-click download** — save any result as a timestamped PNG.
 - **Local gallery** — your last 16 creations persist in `localStorage`, with hover-to-read prompts and a clear-all control.
 - **Built for everyone** — fully responsive, with ARIA roles, radiogroups, and live regions throughout.
-
----
-
-## Screenshots
-
-### Studio — prompt builder + output canvas
-<img src="screenshots/studio.png" width="100%" alt="VisionForge studio"/>
-
-### Output preview
-<img src="screenshots/result.png" width="70%" alt="Generated image preview"/>
-
-### Recent creations gallery
-<img src="screenshots/gallery.png" width="100%" alt="Gallery of generated images"/>
-
-### Mobile
-<img src="screenshots/mobile.png" width="34%" alt="Mobile layout"/>
 
 ---
 
