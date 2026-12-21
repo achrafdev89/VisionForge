@@ -73,9 +73,13 @@ const API_URL = "http://localhost:5000/api/generate-image";
 
 In a second terminal, run `npx serve frontend` from the repository root and open the address it prints. Restore the Render endpoint before deploying the frontend to Cloudflare Workers.
 
+## Deployment
+
+Cloudflare Workers builds from the `main` branch of this repository. The [Wrangler configuration](wrangler.jsonc) publishes only `frontend/` to [the live studio](https://ai-image-generator.achibane-dev.workers.dev/). The static files need no compilation. The Express API runs separately on Render.
+
 ## Refresh the demo
 
-Run the [Update Screenshots workflow](https://github.com/achrafdev89/VisionForge/actions/workflows/screenshots.yml) on `main` to refresh the README media. This workflow only updates screenshots and the GIF. The live app deploys separately.
+Run the [Update Screenshots workflow](https://github.com/achrafdev89/VisionForge/actions/workflows/screenshots.yml) on `main` to refresh the README media. The workflow commits the screenshots and GIF to the repository. It uses sample images and makes no paid image requests.
 
 To reproduce the capture locally, install FFmpeg and run these commands from the repository root.
 
