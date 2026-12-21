@@ -2,11 +2,11 @@
 
 **AI image generation studio** · [Achraf Chibane](https://github.com/achrafdev89)
 
-Compose a prompt, choose a visual style and aspect ratio, and review the result in a responsive studio. The browser stores the latest 16 creations locally.
+Compose a prompt, choose a visual style and aspect ratio, and review the result in a responsive studio. Reopen recent creations and reuse their prompts in the same browser.
 
 [**Open live app**](https://ai-image-generator.achibane-dev.workers.dev/) · [Watch walkthrough](https://raw.githubusercontent.com/achrafdev89/VisionForge/main/screenshots/demo.gif) · [Screenshots](#screenshots)
 
-JavaScript · Canvas · Node.js · Express · OpenAI API
+JavaScript · SVG · Node.js · Express · OpenAI API
 
 ## Demo
 
@@ -27,10 +27,10 @@ Explore the prompt controls and gallery. The walkthrough shows a sample result w
 - **Three aspect ratios** — Square `1:1`, Landscape `3:2`, Portrait `2:3`.
 - **Three quality tiers** — Draft, Standard, and Ultra.
 - **Quick-prompt chips** — one-tap starting points like *Cyber Metropolis* and *Crystal Forest*.
-- **Live neural canvas** — an animated, GPU-friendly node graph in the hero that pauses when the tab is hidden.
-- **Real generation feedback** — status pill, neural loader, and an animated progress bar.
+- **Illustrated starting point** — load the desert scene’s prompt, then adapt its subject, colors or lighting.
+- **Generation status** — see when an image is processing, ready to download or unable to save locally.
 - **One-click download** — save any result as a timestamped PNG.
-- **Local gallery** — your last 16 creations persist in `localStorage`, with hover-to-read prompts and a clear-all control.
+- **Local gallery** — reopen an image to download it or reuse its prompt. Up to 16 creations are retained when browser storage allows. Clearing history requires confirmation.
 - **Built for everyone** — fully responsive, with ARIA roles, radiogroups, and live regions throughout.
 
 ---
@@ -42,7 +42,7 @@ Explore the prompt controls and gallery. The walkthrough shows a sample result w
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Canvas](https://img.shields.io/badge/Canvas_API-000000?style=for-the-badge&logo=html5&logoColor=white)
+
 
 **Backend**
 
@@ -68,8 +68,8 @@ visionforge/
 │   └── package.json
 ├── frontend/
 │   ├── index.html             # Studio markup
-│   ├── style.css              # Obsidian / violet / mint design system
-│   ├── script.js              # UI logic, neural canvas, gallery
+│   ├── style.css              # Petrol / apricot / turquoise design system
+│   ├── script.js              # Form controls, image requests, local gallery
 │   └── assets/                # Logo + icons
 ├── scripts/
 │   ├── capture-screenshots.js # Local auto-demo capture (offline, mocked)
@@ -87,7 +87,7 @@ visionforge/
 
 ```bash
 git clone https://github.com/achrafdev89/VisionForge.git
-cd ai-image-generator
+cd VisionForge
 ```
 
 ### 2. Run the backend
@@ -150,7 +150,7 @@ node scripts/capture-screenshots.js --live            # use the real backend (ne
 ## How It Works
 
 1. The studio collects a prompt plus the selected **style**, **size**, and **quality**.
-2. `script.js` POSTs that payload to the API and shows the neural loader + progress bar.
+2. `script.js` POSTs that payload to the API and shows the loading indicator.
 3. The Express backend enriches the prompt, calls OpenAI `gpt-image-2`, and returns a base64 PNG.
 4. The result renders on the output canvas, becomes downloadable, and is saved to the local gallery.
 
