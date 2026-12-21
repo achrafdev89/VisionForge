@@ -6,7 +6,7 @@
 
 [Open live app](https://ai-image-generator.achibane-dev.workers.dev/) · [Watch the demo](#demo) · [Run locally](#run-locally) · [View screenshots](#screenshots)
 
-[![VisionForge preview of a sailboat in a sunlit Italian cove framed by pink bougainvillea](screenshots/home.png)](screenshots/home.png)
+[![VisionForge preview of a sailboat in a sunlit Italian cove framed by pink bougainvillea](https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/home.png)](https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/home.png)
 
 </div>
 
@@ -31,13 +31,24 @@ The gallery stores up to 16 creations in the current browser, subject to availab
 
 The walkthrough pairs four AI-generated samples with their prompts, from a sunlit Italian cove to a whale swimming through sunset clouds. It uses a simulated API response. You can reproduce it without an OpenAI key.
 
-[![Watch the prompt, style selection, image preview and gallery workflow](screenshots/demo.gif)](https://raw.githubusercontent.com/achrafdev89/VisionForge/main/screenshots/demo.gif)
+[![Watch the prompt, style selection, image preview and gallery workflow](https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/demo.gif)](https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/demo.gif)
 
 ## Screenshots
 
+### Prompt studio
+
+<a href="https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/studio.png"><img width="100%" src="https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/studio.png" alt="A fluffy red panda nestled among pink cherry blossoms in the 3D Render studio"/></a>
+
+### Gallery
+
+<a href="https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/gallery.png"><img width="100%" src="https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/gallery.png" alt="A white whale among sunset clouds, Mount Fuji, a red panda and the Italian coast"/></a>
+
 <table>
-<tr><td width="50%" valign="top"><strong>Prompt studio</strong><br/><a href="screenshots/studio.png"><img width="100%" src="screenshots/studio.png" alt="Red panda among cherry blossoms in the 3D Render studio"/></a></td><td width="50%" valign="top"><strong>Generated result</strong><br/><a href="screenshots/result.png"><img width="100%" src="screenshots/result.png" alt="White sailboat and cliffside village in the image preview"/></a></td></tr>
-<tr><td width="50%" valign="top"><strong>Gallery</strong><br/><a href="screenshots/gallery.png"><img width="100%" src="screenshots/gallery.png" alt="Gallery with a sky whale, Mount Fuji, a red panda and an Italian cove"/></a></td><td width="50%" valign="top"><strong>Mobile layout</strong><br/><a href="screenshots/mobile.png"><img width="46%" src="screenshots/mobile.png" alt="Mobile studio showing the Italian coast"/></a></td></tr>
+<tr><th width="80%">Generated result</th><th width="20%">Mobile layout</th></tr>
+<tr>
+<td valign="top"><a href="https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/result.png"><img width="100%" src="https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/result.png" alt="White sailboat on turquoise water below an Italian cliffside village"/></a></td>
+<td valign="top"><a href="https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/mobile.png"><img width="100%" src="https://raw.githubusercontent.com/achrafdev89/VisionForge/bfbbb8aa4f8f9489e3f4019f432f52ce6dca741f/screenshots/mobile.png" alt="Mobile prompt controls and a preview of the sunlit Italian coast"/></a></td>
+</tr>
 </table>
 
 ## How it works
@@ -79,7 +90,7 @@ Cloudflare Workers builds from the `main` branch of this repository. The [Wrangl
 
 ## Refresh the demo
 
-Run the [Update Screenshots workflow](https://github.com/achrafdev89/VisionForge/actions/workflows/screenshots.yml) on `main` to refresh the README media. The workflow commits the screenshots and GIF to the repository. It uses sample images and makes no paid image requests.
+Run the [Update Screenshots workflow](https://github.com/achrafdev89/VisionForge/actions/workflows/screenshots.yml) on `main` to refresh the README media. The workflow commits the screenshots and GIF to the repository. To publish a new set here, update the screenshot links in this README to the new media commit. It uses sample images and makes no paid image requests.
 
 To reproduce the capture locally, install FFmpeg and run these commands from the repository root.
 
