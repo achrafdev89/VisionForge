@@ -26,34 +26,25 @@ let progressTimer = null;
 
 /* ── Character counter ─────────────────────────────────────── */
 promptInput.addEventListener("input", () => {
+  promptInput.setCustomValidity('');
   const len = promptInput.value.length;
   charCount.textContent = `${len} / 500`;
   charCount.classList.toggle("warn", len > 450);
 });
 
-/* ── Custom radio card selectors ────────────────────────────── */
-function initRadioGroup(selector) {
-  document.querySelectorAll(selector).forEach((card) => {
-    card.addEventListener("click", () => {
-      card.parentElement
-        .querySelectorAll(selector)
-        .forEach((c) => c.classList.remove("active"));
-      card.classList.add("active");
-      card.querySelector("input").checked = true;
-    });
-  });
-}
-
-initRadioGroup(".style-card");
-initRadioGroup(".size-btn");
-initRadioGroup(".quality-btn");
+// Keep keyboard and pointer selection in sync.
+form.addEventListener('change', ({ target }) => {
+  if (target.type !== 'radio') return;
+  for (const radio of form.elements[target.name]) {
+    radio.closest('label').classList.toggle('active', radio.checked);
+  }
+});
 
 /* ── Prompt chips ───────────────────────────────────────────── */
 document.querySelectorAll(".chip[data-prompt]").forEach((chip) => {
   chip.addEventListener("click", () => {
     promptInput.value = chip.dataset.prompt;
-    charCount.textContent = `${chip.dataset.prompt.length} / 500`;
-    charCount.classList.toggle("warn", chip.dataset.prompt.length > 450);
+    promptInput.dispatchEvent(new Event('input'));
     promptInput.focus();
   });
 });
@@ -91,6 +82,13 @@ function showLoading() {
   generateBtn.disabled = true;
   setStatus("busy", "Generating");
   startProgress();
+  revealCanvas();
+}
+
+function revealCanvas() {
+  if (matchMedia('(max-width: 900px)').matches) {
+    document.querySelector('.canvas-panel').scrollIntoView({ block: 'start' });
+  }
 }
 
 function showError(msg) {
@@ -98,13 +96,15 @@ function showError(msg) {
     errorBox.textContent = msg;
     errorBox.classList.remove("hidden");
     loader.classList.add("hidden");
-    placeholder.classList.remove("hidden");
+    placeholder.classList.toggle('hidden', Boolean(currentImage));
+    generatedImg.classList.toggle('hidden', !currentImage);
+    downloadBtn.disabled = !currentImage;
     setStatus("idle", "Error");
     generateBtn.disabled = false;
   });
 }
 
-function showImage(url) {
+function showImage(url, prompt) {
   finishProgress(() => {
     currentImage = url;
     generatedImg.src = url;
@@ -114,7 +114,8 @@ function showImage(url) {
     downloadBtn.disabled = false;
     generateBtn.disabled = false;
     setStatus("done", "Done");
-    addToGallery(url, promptInput.value.trim());
+    generatedImg.alt = prompt;
+    addToGallery(url, prompt);
   });
 }
 
@@ -122,25 +123,16 @@ function showImage(url) {
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
+  if (generateBtn.disabled) return;
   const prompt = promptInput.value.trim();
 
   if (prompt.length < 5) {
-    showError(
-      "Please write a more descriptive prompt (at least 5 characters).",
-    );
+    promptInput.setCustomValidity('Describe your image in at least 5 characters.');
+    promptInput.reportValidity();
     return;
   }
 
-  const style =
-    (document.querySelector(".style-card.active input") || {}).value ||
-    "cinematic";
-  const size =
-    (document.querySelector(".size-btn.active input") || {}).value ||
-    "1024x1024";
-  const quality =
-    (document.querySelector(".quality-btn.active input") || {}).value ||
-    "medium";
-
+  const { artStyle: style, canvasSize: size, quality } = Object.fromEntries(new FormData(form));
   showLoading();
 
   try {
@@ -152,7 +144,8 @@ form.addEventListener("submit", async (e) => {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Image generation failed.");
 
-    showImage(data.image);
+    if (!data.image) throw new Error('No image returned. Please try again.');
+    showImage(data.image, prompt);
   } catch (err) {
     showError(err.message || "Something went wrong. Please try again.");
   }
@@ -185,7 +178,27 @@ function makeGalleryItem(url, prompt) {
   p.textContent = prompt || "AI-generated image";
   overlay.appendChild(p);
 
-  item.append(img, overlay);
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'gallery-open';
+  open.setAttribute('aria-label', 'Open image and reuse prompt: ' + img.alt);
+  open.title = 'Open image and reuse prompt';
+  open.addEventListener('click', () => {
+    if (generateBtn.disabled) return;
+    currentImage = url;
+    generatedImg.src = url;
+    generatedImg.alt = img.alt;
+    generatedImg.classList.remove('hidden');
+    placeholder.classList.add('hidden');
+    errorBox.classList.add('hidden');
+    downloadBtn.disabled = false;
+    promptInput.value = prompt || '';
+    promptInput.dispatchEvent(new Event('input'));
+    setStatus('done', 'Saved');
+    downloadBtn.focus({ preventScroll: true });
+    document.querySelector('.canvas-panel').scrollIntoView({ block: 'start' });
+  });
+  item.append(img, overlay, open);
   return item;
 }
 
@@ -198,13 +211,26 @@ function addToGallery(url, prompt) {
   removeEmptyState();
   galleryGrid.prepend(makeGalleryItem(url, prompt));
 
-  const saved = JSON.parse(localStorage.getItem("vf_gallery") || "[]");
-  saved.unshift({ url, prompt });
-  localStorage.setItem("vf_gallery", JSON.stringify(saved.slice(0, 16)));
+  while (galleryGrid.children.length > 16) galleryGrid.lastElementChild.remove();
+  try {
+    const saved = readGallery();
+    saved.unshift({ url, prompt });
+    localStorage.setItem('vf_gallery', JSON.stringify(saved.slice(0, 16)));
+  } catch {
+    setStatus('idle', 'Unsaved');
+    errorBox.textContent = 'Browser storage is full or unavailable. Download your image before leaving.';
+    errorBox.classList.remove('hidden');
+  }
+}
+
+function readGallery() {
+  const saved = JSON.parse(localStorage.getItem('vf_gallery') || '[]');
+  return saved.filter(item => typeof item?.url === 'string').slice(0, 16);
 }
 
 function loadGallery() {
-  const saved = JSON.parse(localStorage.getItem("vf_gallery") || "[]");
+  let saved;
+  try { saved = readGallery(); } catch { return; }
   if (!saved.length) return;
   removeEmptyState();
   saved.forEach(({ url, prompt }) =>
@@ -213,7 +239,12 @@ function loadGallery() {
 }
 
 clearBtn?.addEventListener("click", () => {
-  localStorage.removeItem("vf_gallery");
+  if (!confirm('Clear all recent creations from this browser? This cannot be undone.')) return;
+  try { localStorage.removeItem('vf_gallery'); } catch {
+    alert('Browser storage is unavailable. Your saved gallery could not be cleared.');
+    return;
+  }
+  if (!generateBtn.disabled) setStatus('idle', 'Ready');
   galleryGrid.innerHTML = "";
   const empty = document.createElement("div");
   empty.id = "galleryEmpty";
@@ -229,116 +260,4 @@ clearBtn?.addEventListener("click", () => {
   galleryGrid.appendChild(empty);
 });
 
-/* ── Neural Canvas Animation ────────────────────────────────── */
-(function initNeuralCanvas() {
-  const canvas = document.getElementById("neuralCanvas");
-  if (!canvas) return;
-
-  const ctx = canvas.getContext("2d");
-  let w, h, nodes, raf;
-  const COUNT = 42;
-  const MAX_DIST = 130;
-
-  function resize() {
-    w = canvas.offsetWidth;
-    h = canvas.offsetHeight;
-    const dpr = Math.min(devicePixelRatio, 2);
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.scale(dpr, dpr);
-    spawnNodes();
-  }
-
-  function spawnNodes() {
-    nodes = Array.from({ length: COUNT }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.55,
-      vy: (Math.random() - 0.5) * 0.55,
-      r: Math.random() * 2.2 + 1.4,
-      t: Math.random() * Math.PI * 2,
-      ts: Math.random() * 0.025 + 0.01,
-      mint: Math.random() > 0.65,
-    }));
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-
-    nodes.forEach((n) => {
-      n.t += n.ts;
-      n.x += n.vx;
-      n.y += n.vy;
-      if (n.x < 0 || n.x > w) n.vx *= -1;
-      if (n.y < 0 || n.y > h) n.vy *= -1;
-    });
-
-    /* connections */
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const dx = nodes[i].x - nodes[j].x;
-        const dy = nodes[i].y - nodes[j].y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist > MAX_DIST) continue;
-
-        const t = 1 - dist / MAX_DIST;
-        const pulse = (Math.sin(nodes[i].t) + 1) * 0.5;
-
-        ctx.beginPath();
-        ctx.moveTo(nodes[i].x, nodes[i].y);
-        ctx.lineTo(nodes[j].x, nodes[j].y);
-        ctx.strokeStyle = `rgba(123,47,224,${t * 0.28 * (0.4 + pulse * 0.6)})`;
-        ctx.lineWidth = 0.75;
-        ctx.stroke();
-      }
-    }
-
-    /* nodes */
-    nodes.forEach((n) => {
-      const pulse = (Math.sin(n.t) + 1) * 0.5;
-      const r = n.r * (0.82 + pulse * 0.36);
-
-      /* outer glow */
-      const grd = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 4.5);
-      grd.addColorStop(
-        0,
-        n.mint
-          ? `rgba(0,201,167,${0.22 * pulse})`
-          : `rgba(123,47,224,${0.25 * pulse})`,
-      );
-      grd.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, r * 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = grd;
-      ctx.fill();
-
-      /* core dot */
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = n.mint
-        ? `rgba(0,201,167,${0.55 + pulse * 0.45})`
-        : `rgba(185,140,255,${0.55 + pulse * 0.45})`;
-      ctx.fill();
-    });
-
-    raf = requestAnimationFrame(draw);
-  }
-
-  /* pause when tab hidden to save GPU */
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      cancelAnimationFrame(raf);
-    } else {
-      draw();
-    }
-  });
-
-  const ro = new ResizeObserver(resize);
-  ro.observe(canvas);
-
-  resize();
-  draw();
-})();
-
-/* ── Boot ───────────────────────────────────────────────────── */
 loadGallery();
