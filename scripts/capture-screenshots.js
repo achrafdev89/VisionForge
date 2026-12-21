@@ -73,28 +73,43 @@ function startStaticServer(dir, port) {
 }
 
 /* ── Demo prompts + sample rotation for the mock ──────────── */
-const PROMPTS = [
-  "A lone astronaut on a crimson Mars plateau at dawn, dust swirling, distant twin suns casting long shadows, hyper-detailed, cinematic",
-  "A futuristic megacity at midnight, rain-soaked streets reflecting neon signs, flying vehicles, cinematic fog, ultra detailed",
-  "A crystalline forest where trees are made of translucent quartz, soft bioluminescent glow, mist, fantasy concept art",
-  "Deep-ocean research station, bioluminescent creatures, a beam of light from the surface, hyper-realistic 3D render",
+const EXAMPLES = [
+  {
+    file: "coast.jpg",
+    style: "photorealistic",
+    prompt: "A white sailboat in a turquoise Italian cove, pastel cliffside houses framed by pink bougainvillea, warm afternoon sunlight, travel photography",
+  },
+  {
+    file: "panda.jpg",
+    style: "3D render",
+    prompt: "A fluffy red panda curled on a cherry tree branch, delicate pink blossoms and soft golden light, animated film still",
+  },
+  {
+    file: "fuji.jpg",
+    style: "anime",
+    prompt: "A vermilion pagoda above a blue lake, snow-capped Mount Fuji framed by cherry blossoms, hand-painted spring landscape",
+  },
+  {
+    file: "whale.jpg",
+    style: "fantasy concept art",
+    prompt: "A luminous white humpback whale swimming through peach and lilac clouds, golden stars scattered across a sunset sky",
+  },
 ];
 
-const SAMPLES = [
-  "sample-cyber.png",
-  "sample-deepsea.png",
-  "sample-crystal.png",
-  "sample-neural.png",
-  "sample-mars.png",
-];
+async function configure(page, example) {
+  await page.fill("#prompt", example.prompt);
+  await page.click('.style-card:has(input[value="' + example.style + '"])');
+  await page.click('.size-btn:has(input[value="1024x1024"])');
+  await page.click('.quality-btn:has(input[value="high"])');
+}
 
 function dataUrl(file) {
   const b64 = fs.readFileSync(path.join(SAMPLES_DIR, file)).toString("base64");
-  return `data:image/png;base64,${b64}`;
+  return `data:image/jpeg;base64,${b64}`;
 }
 
 async function installMock(page, holdRef) {
-  const urls = SAMPLES.map(dataUrl);
+  const urls = EXAMPLES.map(({ file }) => dataUrl(file));
   let i = 0;
   await page.route("**/api/generate-image", async (route) => {
     const req = route.request();
@@ -155,17 +170,10 @@ async function main() {
   const page = await ctx.newPage();
   if (!USE_LIVE_BACKEND) await installMock(page, hold);
 
-  // 1) HOME / hero
+  // Load the studio and configure a square travel photograph.
   await page.goto(baseUrl, { waitUntil: "networkidle" });
-  await page.waitForTimeout(1400); // let the neural canvas breathe
-  await page.screenshot({ path: path.join(OUT_DIR, "home.png"), clip: { x: 0, y: 0, width: 1440, height: 900 } });
-  console.log("✓ home.png");
-
-  // 2) Configure the studio
-  await page.fill("#prompt", PROMPTS[0]);
-  await page.click('.style-card:has(input[value="3D render"])');
-  await page.click('.size-btn:has(input[value="1536x1024"])');
-  await page.click('.quality-btn:has(input[value="high"])');
+  await page.evaluate(() => document.fonts.ready);
+  await configure(page, EXAMPLES[0]);
   await page.locator("#workspace").scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
 
@@ -176,9 +184,11 @@ async function main() {
   await page.waitForTimeout(900);
   hold.ms = 0;
 
-  // 4) STUDIO (controls + generated result)
-  await page.screenshot({ path: path.join(OUT_DIR, "studio.png"), clip: await clipOf(page, "#workspace", 940) });
-  console.log("✓ studio.png");
+  // Use the complete studio with a finished result as the README cover.
+  await page.locator("#generatedImage").evaluate(img => img.decode());
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: path.join(OUT_DIR, "home.png") });
+  console.log("✓ home.png");
 
   // 5) RESULT (preview panel close-up)
   const panel = await page.locator(".canvas-panel").boundingBox();
@@ -189,11 +199,16 @@ async function main() {
   console.log("✓ result.png");
 
   // 6) Fill the gallery with a few more creations
-  for (const prompt of PROMPTS.slice(1)) {
-    await page.fill("#prompt", prompt);
+  for (const example of EXAMPLES.slice(1)) {
+    await configure(page, example);
     await page.click("#generateBtn");
     await page.waitForSelector("#generatedImage:not(.hidden)", { timeout: 90000 });
-    await page.waitForTimeout(600);
+    await page.locator("#generatedImage").evaluate(img => img.decode());
+    if (example === EXAMPLES[1]) {
+      await page.screenshot({ path: path.join(OUT_DIR, "studio.png"), clip: await clipOf(page, "#workspace", 940) });
+      console.log("✓ studio.png");
+    }
+    await page.waitForTimeout(850);
   }
   await page.locator("#gallery-section").scrollIntoViewIfNeeded();
   await page.waitForTimeout(700);
@@ -215,7 +230,7 @@ async function main() {
   if (!USE_LIVE_BACKEND) await installMock(mpage, hold);
   await mpage.goto(baseUrl, { waitUntil: "networkidle" });
   await mpage.waitForTimeout(1000);
-  await mpage.fill("#prompt", PROMPTS[0]);
+  await configure(mpage, EXAMPLES[0]);
   await mpage.click("#generateBtn");
   await mpage.waitForSelector("#generatedImage:not(.hidden)", { timeout: 90000 });
   await mpage.waitForTimeout(700);
