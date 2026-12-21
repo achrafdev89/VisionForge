@@ -1,0 +1,10 @@
+{
+  "name": "ai-image-generator",
+  "compatibility_date": "2026-06-16",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": "./frontend"
+  }
+}
