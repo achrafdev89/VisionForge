@@ -1,18 +1,37 @@
+<div align="center">
+
 # VisionForge
 
-**AI image generation studio** · [Achraf Chibane](https://github.com/achrafdev89)
+**AI image studio by [Achraf Chibane](https://github.com/achrafdev89)**
 
-Compose a prompt, choose a visual style and aspect ratio, and review the result in a responsive studio. Reopen recent creations and reuse their prompts in the same browser.
+[Open live app](https://ai-image-generator.achibane-dev.workers.dev/) · [Watch the demo](#demo) · [Run locally](#run-locally) · [View screenshots](#screenshots)
 
-[**Open live app**](https://ai-image-generator.achibane-dev.workers.dev/) · [Watch walkthrough](https://raw.githubusercontent.com/achrafdev89/VisionForge/main/screenshots/demo.gif) · [Screenshots](#screenshots)
+[![VisionForge studio with a coral desert, a ringed sun and a traveler under a turquoise sky](screenshots/home.png)](screenshots/home.png)
 
-JavaScript · SVG · Node.js · Express · OpenAI API
+</div>
+
+Start with a scene, choose how it should look, and generate a PNG. VisionForge keeps the prompt and preview side by side on desktop and stacks them on mobile. The opening illustration is an original SVG with a prompt you can edit.
+
+## Try the studio
+
+1. Select **Use this prompt** beneath *Beyond the dunes*, or describe your own scene.
+2. Choose an art style, aspect ratio and quality. Try changing just the style to see how it affects the same scene.
+3. Select **Generate Image**, then **Save Image** to download the PNG.
+4. Open a thumbnail in **Recent creations** to recover both the image and its prompt.
+
+| Control | Options |
+| --- | --- |
+| Art style | Cinematic, 3D Render, Anime, Photo, Digital Art, Fantasy |
+| Aspect ratio | Square 1:1 · Landscape 3:2 · Portrait 2:3 |
+| Quality | Draft · Standard · Ultra |
+
+The gallery stores up to 16 creations in the current browser, subject to available storage. Download anything you want to keep. Clearing browser data also removes the gallery.
 
 ## Demo
 
-Explore the prompt controls and gallery. The walkthrough shows a sample result without requiring an API request. Generating new images requires a configured backend.
+The walkthrough uses sample images and a simulated API response. You can reproduce it without an OpenAI key.
 
-[![Animated VisionForge walkthrough](screenshots/demo.gif)](https://raw.githubusercontent.com/achrafdev89/VisionForge/main/screenshots/demo.gif)
+[![Watch the prompt, style selection, image preview and gallery workflow](screenshots/demo.gif)](https://raw.githubusercontent.com/achrafdev89/VisionForge/main/screenshots/demo.gif)
 
 ## Screenshots
 
@@ -21,140 +40,51 @@ Explore the prompt controls and gallery. The walkthrough shows a sample result w
 <tr><td width="50%" valign="top"><strong>Gallery</strong><br/><a href="screenshots/gallery.png"><img width="100%" src="screenshots/gallery.png" alt="VisionForge — Gallery"/></a></td><td width="50%" valign="top"><strong>Mobile layout</strong><br/><a href="screenshots/mobile.png"><img width="46%" src="screenshots/mobile.png" alt="VisionForge — Mobile layout"/></a></td></tr>
 </table>
 
-## Features
+## How it works
 
-- **Six art styles** — Cinematic, 3D Render, Anime, Photorealistic, Digital Art, Fantasy Concept Art, selectable as icon cards.
-- **Three aspect ratios** — Square `1:1`, Landscape `3:2`, Portrait `2:3`.
-- **Three quality tiers** — Draft, Standard, and Ultra.
-- **Quick-prompt chips** — one-tap starting points like *Cyber Metropolis* and *Crystal Forest*.
-- **Illustrated starting point** — load the desert scene’s prompt, then adapt its subject, colors or lighting.
-- **Generation status** — see when an image is processing, ready to download or unable to save locally.
-- **One-click download** — save any result as a timestamped PNG.
-- **Local gallery** — reopen an image to download it or reuse its prompt. Up to 16 creations are retained when browser storage allows. Clearing history requires confirmation.
-- **Built for everyone** — fully responsive, with ARIA roles, radiogroups, and live regions throughout.
+| Component | Responsibility |
+| --- | --- |
+| [Frontend](frontend) | HTML, CSS, JavaScript and SVG handle the controls, illustration, preview, downloads and local gallery. |
+| [API](backend/server.js) | Node.js and Express receive `POST /api/generate-image`, add style instructions and call OpenAI’s `gpt-image-2`. |
+| [Demo tools](scripts/capture-screenshots.js) | Playwright drives the studio with sample images. FFmpeg converts the walkthrough into a GIF. |
 
----
+## Run locally
 
-## Tech Stack
+Use Node.js 20 or newer and npm. Real generation requires an OpenAI API key and may incur charges.
 
-**Frontend**
-
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-
-
-**Backend**
-
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white)
-![Express](https://img.shields.io/badge/Express_5-000000?style=for-the-badge&logo=express&logoColor=white)
-![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=for-the-badge&logo=openai&logoColor=white)
-
-**Infra & Tooling**
-
-![Cloudflare](https://img.shields.io/badge/Cloudflare_Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
-![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)
-![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
-
----
-
-## Project Structure
-
-```text
-visionforge/
-├── backend/
-│   ├── server.js              # Express API -> OpenAI gpt-image-2
-│   ├── .env.example           # OPENAI_API_KEY, PORT
-│   └── package.json
-├── frontend/
-│   ├── index.html             # Studio markup
-│   ├── style.css              # Petrol / apricot / turquoise design system
-│   ├── script.js              # Form controls, image requests, local gallery
-│   └── assets/                # Logo + icons
-├── scripts/
-│   ├── capture-screenshots.js # Local auto-demo capture (offline, mocked)
-│   ├── samples/               # Sample art used by the mocked API
-│   └── package.json
-├── screenshots/               # Generated images for this README
-└── package.json               # Screenshot + demo scripts
-```
-
----
-
-## Getting Started
-
-### 1. Clone
+### 1. Start the API
 
 ```bash
 git clone https://github.com/achrafdev89/VisionForge.git
-cd VisionForge
+cd VisionForge/backend
+npm ci
+cp .env.example .env
 ```
 
-### 2. Run the backend
+Set `OPENAI_API_KEY` in `backend/.env`, then run `npm run dev`. Keep the key on the server. The API listens on port 5000 by default.
 
-```bash
-cd backend
-npm install
-cp .env.example .env        # then add your OPENAI_API_KEY
-npm run dev                 # starts on http://localhost:5000
-```
+### 2. Start the frontend
 
-### 3. Run the frontend
-
-The frontend is fully static. Point its API at your local backend, then serve it:
+For local testing, replace the deployed Render URL in [frontend/script.js](frontend/script.js) with your local endpoint.
 
 ```js
-// frontend/script.js
 const API_URL = "http://localhost:5000/api/generate-image";
 ```
 
-```bash
-# from the project root
-npx serve frontend          # or use VS Code "Live Server"
-```
+In a second terminal, run `npx serve frontend` from the repository root and open the address it prints. Restore the Render endpoint before deploying the frontend to Cloudflare Workers.
 
-> In production the frontend (Cloudflare Workers) talks to the deployed Render API, so the committed `API_URL` points there. Swap it back when you deploy.
+## Refresh the demo
 
----
+Run the [Update Screenshots workflow](https://github.com/achrafdev89/VisionForge/actions/workflows/screenshots.yml) on `main` to refresh the README media. This workflow only updates screenshots and the GIF. The live app deploys separately.
 
-## Auto-Demo Screenshots
-
-The README images and GIF are produced automatically — no manual cropping, no API key, no cost. `scripts/capture-screenshots.js` boots a tiny static server for `frontend/`, drives the real UI with Playwright, and **mocks the image API** with bundled sample art so it runs fully offline and deterministically.
+To reproduce the capture locally, install FFmpeg and run these commands from the repository root.
 
 ```bash
-# one-time setup
-npm install
+npm ci
 npx playwright install chromium
-
-# capture the full screenshot set (offline, mocked API)
 npm run screenshots
-
-# capture against the deployed site instead
-npm run screenshots:live
-
-# rebuild the animated demo.gif from the recorded walkthrough (needs ffmpeg)
 npm run demo:gif
 ```
-
-Outputs land in `screenshots/`: `home.png`, `studio.png`, `result.png`, `gallery.png`, `mobile.png`, plus a recorded `walkthrough.webm` that feeds the GIF.
-
-Useful flags:
-
-```bash
-node scripts/capture-screenshots.js --url <any-url>   # capture an arbitrary URL
-node scripts/capture-screenshots.js --live            # use the real backend (needs network + key)
-```
-
----
-
-## How It Works
-
-1. The studio collects a prompt plus the selected **style**, **size**, and **quality**.
-2. `script.js` POSTs that payload to the API and shows the loading indicator.
-3. The Express backend enriches the prompt, calls OpenAI `gpt-image-2`, and returns a base64 PNG.
-4. The result renders on the output canvas, becomes downloadable, and is saved to the local gallery.
-
----
 
 ## Roadmap
 
@@ -168,23 +98,4 @@ node scripts/capture-screenshots.js --live            # use the real backend (ne
 
 ---
 
-## Author
-
-**Achraf Chibane**
-
-<p>
-<a href="https://github.com/achrafdev89">
-<img src="https://img.shields.io/badge/GitHub-achrafdev89-181717?style=for-the-badge&logo=github&logoColor=white"/>
-</a>
-<a href="https://linkedin.com/in/achraf-chibane">
-<img src="https://img.shields.io/badge/LinkedIn-Achraf_Chibane-0077B5?style=for-the-badge&logo=linkedin&logoColor=white"/>
-</a>
-</p>
-
----
-
-<div align="center">
-
-If VisionForge sparked something, leave a ⭐ on the repo.
-
-</div>
+Built by **[Achraf Chibane](https://github.com/achrafdev89)** · [LinkedIn](https://linkedin.com/in/achraf-chibane) · [MIT License](LICENSE)
