@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   screenshots:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repo
@@ -50,4 +50,4 @@ jobs:
           fi
 
           git commit -m "chore: refresh screenshots and demo gif"
-          git push origin HEAD:main --force-with-lease
+          git push origin HEAD:main
